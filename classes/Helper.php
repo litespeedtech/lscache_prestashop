@@ -225,7 +225,7 @@ class LiteSpeedCacheHelper
         return $contents;
     }
 
-    private static function genHtAccessContent($guestMode, $mobileView)
+    private static function genHtAccessContent($guestMode, $mobileView, $dropQs = [])
     {
         $ls = [];
         $ls[] = '### LITESPEED_CACHE_START - Do not remove this line, LSCache plugin will automatically update it';
@@ -233,6 +233,12 @@ class LiteSpeedCacheHelper
         . 'https://docs.litespeedtech.com/lscache/lscps/';
         $ls[] = '<IfModule LiteSpeed>';
         $ls[] = 'CacheLookup on';
+        foreach ($dropQs as $qs) {
+            // defensive check, values are already validated when saved
+            if (preg_match('/^[a-zA-Z0-9_\-]+\*?$/', $qs)) {
+                $ls[] = 'CacheKeyModify -qs:' . $qs;
+            }
+        }
         if ($guestMode) {
             $ls[] = 'RewriteEngine on';
             if ($mobileView) {
@@ -281,7 +287,7 @@ class LiteSpeedCacheHelper
         return false;
     }
 
-    public static function htAccessUpdate($enableCache, $guestMode, $mobileView)
+    public static function htAccessUpdate($enableCache, $guestMode, $mobileView, $dropQs = [])
     {
         $path = _PS_ROOT_DIR_ . '/.htaccess';
 
@@ -313,7 +319,7 @@ class LiteSpeedCacheHelper
 
         $newcontent = '';
         if ($enableCache) {
-            $newcontent = self::genHtAccessContent($guestMode, $mobileView);
+            $newcontent = self::genHtAccessContent($guestMode, $mobileView, $dropQs);
         }
         $newcontent .= implode('', $newlines);
 

@@ -107,6 +107,8 @@ class LiteSpeedCacheConfig
 
     const CFG_NOCACHE_URL = 'nocache_urls';
 
+    const CFG_DROP_QS = 'drop_qs';
+
     const CFG_VARY_BYPASS = 'vary_bypass';
 
     const CFG_DEBUG = 'debug';
@@ -163,6 +165,7 @@ class LiteSpeedCacheConfig
             case self::CFG_GUESTMODE:
             case self::CFG_NOCACHE_VAR:
             case self::CFG_NOCACHE_URL:
+            case self::CFG_DROP_QS:
             case self::CFG_VARY_BYPASS:
             case self::CFG_FLUSH_PRODCAT:
             case self::CFG_FLUSH_ALL:
@@ -229,6 +232,7 @@ class LiteSpeedCacheConfig
                 self::CFG_GUESTMODE => 1,
                 self::CFG_NOCACHE_VAR => '',
                 self::CFG_NOCACHE_URL => '',
+                self::CFG_DROP_QS => '',
                 self::CFG_VARY_BYPASS => '',
                 self::CFG_FLUSH_PRODCAT => 0,
                 self::CFG_FLUSH_ALL => 0,
@@ -340,6 +344,7 @@ class LiteSpeedCacheConfig
                     self::CFG_GUESTMODE => $values[self::CFG_GUESTMODE],
                     self::CFG_NOCACHE_VAR => $values[self::CFG_NOCACHE_VAR],
                     self::CFG_NOCACHE_URL => $values[self::CFG_NOCACHE_URL],
+                    self::CFG_DROP_QS => isset($values[self::CFG_DROP_QS]) ? $values[self::CFG_DROP_QS] : '',
                     self::CFG_VARY_BYPASS => $values[self::CFG_VARY_BYPASS],
                     self::CFG_FLUSH_PRODCAT => $values[self::CFG_FLUSH_PRODCAT],
                     self::CFG_FLUSH_ALL => $values[self::CFG_FLUSH_ALL],
@@ -477,6 +482,16 @@ class LiteSpeedCacheConfig
             self::CFG_NOCACHE_VAR => $this->getArray(self::CFG_NOCACHE_VAR), ];
 
         return $nocache;
+    }
+
+    /**
+     * Query string parameters that LiteSpeed must ignore when it builds the cache key.
+     *
+     * @return string[]
+     */
+    public function getDropQueryStrings()
+    {
+        return $this->getArray(self::CFG_DROP_QS);
     }
 
     public function getContextBypass()

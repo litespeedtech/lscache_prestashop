@@ -144,6 +144,42 @@ class LiteSpeedCacheCore
                 return true;
             }
         }
+        // A dropped parameter is removed from the cache key, so this response would be stored
+        // under the clean URL. It may differ from the clean page (themes often add noindex or
+        // change the canonical when a query string is present), so never store it: only the
+        // clean URL populates the cache, URLs carrying a dropped parameter just read from it.
+        if (($var = self::findDroppedQueryString($this->config->getDropQueryStrings(), array_keys($_GET))) !== false) {
+            $reason = 'contains dropped param ' . $var;
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the first request parameter matched by the "Drop Query Strings" list, false if none.
+     * A name ending with * matches a prefix.
+     *
+     * @param string[] $dropQs
+     * @param array $names names of the GET parameters of the request
+     *
+     * @return string|false
+     */
+    public static function findDroppedQueryString($dropQs, $names)
+    {
+        foreach ($dropQs as $qs) {
+            $prefix = rtrim($qs, '*');
+            if ($prefix === '') {
+                continue;
+            }
+            foreach ($names as $name) {
+                $name = (string) $name;
+                if ($prefix !== $qs ? strpos($name, $prefix) === 0 : $name === $qs) {
+                    return $name;
+                }
+            }
+        }
 
         return false;
     }
