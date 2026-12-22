@@ -30,6 +30,9 @@ class LiteSpeedCacheCore
 {
     const LSHEADER_PURGE = 'X-Litespeed-Purge2';
 
+    /** Longer than this, the whole shop is purged instead of tag by tag */
+    const MAX_PURGE_HEADER_LENGTH = 8000;
+
     const LSHEADER_CACHE_CONTROL = 'X-Litespeed-Cache-Control';
 
     const LSHEADER_CACHE_TAG = 'X-Litespeed-Tag';
@@ -290,7 +293,32 @@ class LiteSpeedCacheCore
             $this->purgeTags[$type] = ['*']; // purge all
         }
 
+        if ($returnCode === 1) {
+            $this->sendPurgeHeaderWithoutFilter();
+        }
+
         return $returnCode;
+    }
+
+    /**
+     * The purge header is sent when the output filter runs, at the end of the request. The PrestaShop 9 back office
+     * wraps each hook listener in its own output buffer, so the filter opened on actionDispatcher is closed right
+     * there, and _LITESPEED_CALLBACK_ prevents it from being opened again: later purge tags were never sent.
+     * When the filter is not open, set the header here; each new tag replaces it with the complete list.
+     */
+    private function sendPurgeHeaderWithoutFilter()
+    {
+        if (PHP_SAPI === 'cli' || headers_sent() || in_array('LiteSpeedCache::callbackOutputFilter', ob_list_handlers(), true)) {
+            return;
+        }
+        $purgeHeader = $this->getPurgeHeader();
+        if (strlen($purgeHeader) > self::MAX_PURGE_HEADER_LENGTH) {
+            $this->purgeTags['pub'] = ['*'];
+            $purgeHeader = $this->getPurgeHeader();
+        }
+        if ($purgeHeader !== '') {
+            header($purgeHeader);
+        }
     }
 
     private function isNewPurgeTag($tag, $isPrivate)

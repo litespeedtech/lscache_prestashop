@@ -23,6 +23,7 @@ class ComposerStaticInit86d977a8e6e37fa73d00680541f94bb1
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'LiteSpeed\\Cache\\GuestModeWarmup' => __DIR__ . '/../..' . '/src/GuestModeWarmup.php',
+        'LiteSpeed\\Cache\\ProductPositionSubscriber' => __DIR__ . '/../..' . '/src/ProductPositionSubscriber.php',
         'LiteSpeed\\Cache\\Warmup' => __DIR__ . '/../..' . '/src/Warmup.php',
     );
 
