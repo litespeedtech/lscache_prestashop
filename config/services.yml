@@ -3,3 +3,7 @@ services:
         class: LiteSpeed\Cache\Warmup
         tags:
             - { name: 'console.command' }
+    prestashop.module.litespeedcache.product_position_subscriber:
+        class: LiteSpeed\Cache\ProductPositionSubscriber
+        tags:
+            - { name: 'kernel.event_subscriber' }

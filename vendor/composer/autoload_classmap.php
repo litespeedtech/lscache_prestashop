@@ -8,5 +8,6 @@ $baseDir = dirname($vendorDir);
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'LiteSpeed\\Cache\\GuestModeWarmup' => $baseDir . '/src/GuestModeWarmup.php',
+    'LiteSpeed\\Cache\\ProductPositionSubscriber' => $baseDir . '/src/ProductPositionSubscriber.php',
     'LiteSpeed\\Cache\\Warmup' => $baseDir . '/src/Warmup.php',
 );
